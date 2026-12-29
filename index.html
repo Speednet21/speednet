@@ -2,27 +2,45 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>سبيد نت — السجل اليومي</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f2f5f9;--c:#fff;--t:#17212b;--l:#c9d5e3;--a:#0b4a82;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f151c;--c:#18212b;--t:#e6edf3;--l:#34465a;--a:#5cb0f2;--on:#08131d}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f151c;--c:#18212b;--t:#e6edf3;--l:#34465a;--a:#5cb0f2;--on:#08131d}
-body{margin:0;padding:14px;background:var(--bg);color:var(--t);font:15px/1.6 system-ui,Tahoma,Arial,sans-serif}
-h1{font-size:20px;margin:0;color:var(--a)}h2{font-size:16px;margin:0 0 8px;color:var(--a)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
-section{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:12px;margin:12px 0}
-.w{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{border:1px solid var(--l);padding:2px}th{font-size:13px;padding:5px}
-input{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:5px;padding:5px;width:100%;box-sizing:border-box;min-width:70px}
-td input{border:0}input[readonly]{font-weight:700}.bar input{width:150px}
+:root{color-scheme:light;--bg:#eef2f6;--c:#fff;--t:#14222e;--m:#5a6b7b;--l:#d3dde7;--a:#075985;--on:#fff;--head:#082f49;--sig:#22d3ee;--soft:#f3f7fa}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c141c;--c:#14202b;--t:#e4edf5;--m:#9fb0c0;--l:#2b3c4d;--a:#67c7f0;--on:#06131d;--head:#0a2439;--soft:#192836}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+header{background:var(--head);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--sig)}
+header svg{width:44px;height:44px;flex:none}h1{margin:0;font-size:21px}header small{display:block;color:#b6d4e8}
+#login{max-width:380px;margin:40px auto;padding:0 14px}#login header{border-radius:10px 10px 0 0}#login section{margin:0;border-radius:0 0 10px 10px}#login label{display:block;margin-bottom:10px}#go{width:100%}
+.wrap{max-width:1250px;margin:auto;padding:0 16px 30px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.bar .sp{flex:1}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));background:var(--c);border:1px solid var(--l);border-radius:10px}
+.kpi div{padding:10px 16px;border-inline-start:4px solid var(--sig);margin:8px 0;color:var(--m)}.kpi b{display:block;font-size:24px;color:var(--t);font-variant-numeric:tabular-nums}
+section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:14px;margin:14px 0}
+h2{font-size:16px;margin:0 0 10px;color:var(--a);border-bottom:1px solid var(--l);padding-bottom:6px}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{border:1px solid var(--l);padding:2px}th{background:var(--soft);font-size:13px;padding:6px}td:first-child{text-align:center;color:var(--m);width:34px}
+input,select{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:6px;padding:6px}
+input{width:100%;min-width:70px}td input{border:0;background:transparent}input[readonly]{font-weight:700}.bar input{width:155px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--sig);outline-offset:1px}
 button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--a);background:var(--c);color:var(--a);cursor:pointer}
-button.on{background:var(--a);color:var(--on)}.sum{font-weight:700;margin-top:8px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-@media print{button,select,#st{display:none}body{background:#fff}section{break-inside:avoid}table{min-width:0;font-size:11px}input{min-width:0;padding:1px}}
+button.on,#pr,#go{background:var(--a);color:var(--on)}.more{margin-top:8px}
+.sum{font-weight:700;margin-top:8px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+#ph,.signs{display:none}
+@media print{@page{size:A4 landscape;margin:10mm}
+:root{--bg:#fff;--c:#fff;--t:#000;--m:#333;--l:#999;--a:#082f49;--soft:#eee}
+body{font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header,.bar,button,#st,.empty{display:none!important}.wrap{padding:0;max-width:none}
+#ph{display:flex;justify-content:space-between;border-bottom:3px solid var(--a);padding-bottom:6px;margin-bottom:8px}#ph b{font-size:18px}
+section{margin:8px 0;padding:8px;border-radius:0}tr,.kpi{break-inside:avoid}h2{break-after:avoid}.kpi b{font-size:15px}
+table{min-width:0}input{min-width:0;padding:1px;border:0}.g input{border-bottom:1px solid var(--l)}
+.signs{display:flex;justify-content:space-between;margin-top:28px;break-inside:avoid}}
 </style></head><body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<div id="login" hidden><h1>سبيد نت — تسجيل الدخول</h1><section style="max-width:340px"><label>البريد<input id="em" type="email"></label><label>كلمة السر<input id="pw" type="password"></label><p><button id="go">دخول</button> <span id="le"></span></p></section></div>
+<div id="login" hidden><header><svg viewBox="0 0 48 48" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M5 18a27 27 0 0 1 38 0M12 26a17 17 0 0 1 24 0M19 33a7 7 0 0 1 10 0"/><circle cx="24" cy="40" r="2"/></svg><div><h1>سبيد نت</h1><small>نظام السجل اليومي</small></div></header><section style="max-width:340px"><label>البريد<input id="em" type="email"></label><label>كلمة السر<input id="pw" type="password"></label><p><button id="go">دخول</button> <span id="le"></span></p></section></div>
 <div id="page" hidden>
-<h1>سبيد نت — السجل اليومي</h1>
-<div class="bar"><label>التاريخ <input type="date" id="date"></label><button id="t1" class="on">المتابعة اليومية</button><button id="t2">كشف المقبوضات</button><select id="hist" aria-label="السجلات المحفوظة" style="font:inherit;padding:5px;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:5px"><option value="">السجلات المحفوظة</option></select><button id="bk">تنزيل نسخة احتياطية</button><button id="rs">استرجاع نسخة</button><input type="file" id="file" accept=".json" hidden><button id="bye">خروج</button><span id="st">جارٍ التحميل…</span></div>
-<main id="app"></main></div>
+<header><svg viewBox="0 0 48 48" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M5 18a27 27 0 0 1 38 0M12 26a17 17 0 0 1 24 0M19 33a7 7 0 0 1 10 0"/><circle cx="24" cy="40" r="2"/></svg><div><h1>سبيد نت</h1><small>نظام السجل اليومي</small></div></header><div class="wrap"><div id="ph"><div><b>سبيد نت — Speed Net</b><br>0953900141</div><div id="pt"></div></div>
+<div class="bar"><label>التاريخ <input type="date" id="date"></label><button id="t1" class="on">المتابعة اليومية</button><button id="t2">كشف المقبوضات</button><select id="hist" aria-label="السجلات المحفوظة" style="font:inherit;padding:5px;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:5px"><option value="">السجلات المحفوظة</option></select><span class="sp"></span><button id="pr">طباعة / حفظ PDF</button><button id="bk">تنزيل نسخة احتياطية</button><button id="rs">استرجاع نسخة</button><input type="file" id="file" accept=".json" hidden><button id="bye">خروج</button><span id="st">جارٍ التحميل…</span></div>
+<div class="kpi"><div>المستلم بالصندوق<b id="k1">0</b></div><div>المصاريف<b id="k2">0</b></div><div>رصيد آخر اليوم<b id="k3">0</b></div><div>مقبوضات المشتركين<b id="k4">0</b></div></div>
+<main id="app"></main><div class="signs"><span>إعداد: ........................</span><span>المحاسب: ........................</span><span>اعتماد المدير: ........................</span></div></div></div>
 <script>
 // ضع هنا بيانات مشروعك من Supabase (المفتاح العام فقط، وليس السري)
 const SUPABASE_URL='https://gbyuitqtofkbnoxekafl.supabase.co';
@@ -51,7 +69,7 @@ function table(k){
         if(k==='sub'&&(j===3||j===4)){const v=row[3]?num(row[3])-num(row[4]):'';row[5]=String(v);tr.children[6].firstChild.value=row[5]}
         changed()};tr.append(el('td',{},inp))});body.append(tr)};
   const n=Math.max(k==='sub'?15:4,list.length);for(let i=0;i<n;i++)add();
-  const more=el('button',{textContent:'+ سطر'});more.onclick=add;
+  const more=el('button',{textContent:'إضافة سطر',className:'more'});more.onclick=add;
   return el('section',{},el('h2',{textContent:title}),el('div',{className:'w'},el('table',{},el('thead',{},el('tr',{},...['م',...cols].map(c=>el('th',{textContent:c})))),body)),more,el('div',{className:'sum',id:'s-'+k}))
 }
 function totals(){
@@ -60,6 +78,7 @@ function totals(){
     const e=$('#s-'+k);if(e)e.textContent=sums.map((j,x)=>'مجموع '+cols[j]+': '+fmt(s[k][x])).join(' — ')+(k==='sub'?' — عدد الدفعات: '+list.filter(r=>num(r[4])).length:'')}
   const got=s.cash[0],paid=s.exp[0],end=num(data.open)+got-paid;
   if($('#got')){$('#got').value=fmt(got);$('#paid').value=fmt(paid);$('#end').value=fmt(end)}
+  [got,paid,end,s.sub[1]].forEach((v,i)=>$('#k'+(i+1)).textContent=fmt(v));
   return end
 }
 function render(){
@@ -121,6 +140,12 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 };
 [1,2].forEach(n=>$('#t'+n).onclick=()=>{tab=n;$('#t1').className=n===1?'on':'';$('#t2').className=n===2?'on':'';if(day)render()});
 $('#date').onchange=e=>e.target.value&&load(e.target.value);
+$('#pr').onclick=()=>window.print();
+window.onbeforeprint=()=>{
+  $('#pt').textContent=(tab===1?'ورقة المتابعة اليومية':'كشف المقبوضات اليومية')+' — '+day+(data.cur?' — العملة: '+data.cur:'');
+  document.querySelectorAll('#app tbody tr').forEach(r=>r.classList.toggle('empty',![...r.querySelectorAll('input')].some(i=>i.value)));
+  document.querySelectorAll('#app section').forEach(x=>x.classList.toggle('empty',!!x.querySelector('tbody')&&!x.querySelector('tbody tr:not(.empty)')))
+};
 const today=()=>new Date().toLocaleDateString('en-CA');
 function show(on){$('#login').hidden=on;$('#page').hidden=!on;if(on){$('#date').value=today();load(today());history_()}}
 $('#go').onclick=async()=>{$('#le').textContent='…';
@@ -134,4 +159,3 @@ window.onbeforeunload=e=>{if(dirty){save();e.preventDefault()}};
   const {data:{session}}=await sb.auth.getSession();show(!!session)
 })();
 </script></body></html>
-
