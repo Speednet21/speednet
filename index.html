@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>سبيد نت — السجل اليومي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--c:#fff;--t:#17212b;--l:#c9d5e3;--a:#0b4a82;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f151c;--c:#18212b;--t:#e6edf3;--l:#34465a;--a:#5cb0f2;--on:#08131d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f151c;--c:#18212b;--t:#e6edf3;--l:#34465a;--a:#5cb0f2;--on:#08131d}
+body{margin:0;padding:14px;background:var(--bg);color:var(--t);font:15px/1.6 system-ui,Tahoma,Arial,sans-serif}
+h1{font-size:20px;margin:0;color:var(--a)}h2{font-size:16px;margin:0 0 8px;color:var(--a)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+section{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:12px;margin:12px 0}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{border:1px solid var(--l);padding:2px}th{font-size:13px;padding:5px}
+input{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:5px;padding:5px;width:100%;box-sizing:border-box;min-width:70px}
+td input{border:0}input[readonly]{font-weight:700}.bar input{width:150px}
+button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--a);background:var(--c);color:var(--a);cursor:pointer}
+button.on{background:var(--a);color:var(--on)}.sum{font-weight:700;margin-top:8px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+@media print{button,select,#st{display:none}body{background:#fff}section{break-inside:avoid}table{min-width:0;font-size:11px}input{min-width:0;padding:1px}}
+</style></head><body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<div id="login" hidden><h1>سبيد نت — تسجيل الدخول</h1><section style="max-width:340px"><label>البريد<input id="em" type="email"></label><label>كلمة السر<input id="pw" type="password"></label><p><button id="go">دخول</button> <span id="le"></span></p></section></div>
+<div id="page" hidden>
+<h1>سبيد نت — السجل اليومي</h1>
+<div class="bar"><label>التاريخ <input type="date" id="date"></label><button id="t1" class="on">المتابعة اليومية</button><button id="t2">كشف المقبوضات</button><select id="hist" aria-label="السجلات المحفوظة" style="font:inherit;padding:5px;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:5px"><option value="">السجلات المحفوظة</option></select><button id="bk">تنزيل نسخة احتياطية</button><button id="rs">استرجاع نسخة</button><input type="file" id="file" accept=".json" hidden><button id="bye">خروج</button><span id="st">جارٍ التحميل…</span></div>
+<main id="app"></main></div>
+<script>
+// ضع هنا بيانات مشروعك من Supabase (المفتاح العام فقط، وليس السري)
+const SUPABASE_URL='https://gbyuitqtofkbnoxekafl.supabase.co';
+const SUPABASE_KEY='sb_publishable_46fo9litejQrr3QP3KbDGA_nTtVvOJf';
+const T={ // key:[title, columns, summed columns]
+exp:['المصاريف اليومية',['المصروف','البيان / السبب','المبلغ','ملاحظات'],[2]],
+ins:['عمليات التركيب',['العميل / المنطقة','الفني','الأجهزة المستخدمة','المقبوض'],[3]],
+stk:['البضاعة الموجودة',['الصنف / الجهاز','الكمية','الوحدة','ملاحظات'],[]],
+out:['سحب البضاعة',['اسم الفني','الصنف','الكمية','توقيع'],[]],
+mnt:['عمليات الصيانة',['العميل / الموقع','العطل / الإجراء','الفني','المبلغ'],[3]],
+ret:['البضاعة المرتجعة',['اسم الفني','الصنف / الجهاز','الكمية','الحالة'],[]],
+cash:['القبض وتسليم الأموال',['المحصّل / الفني','البيان / العميل','المقبوض','المسلَّم'],[2,3]],
+sub:['كشف مقبوضات المشتركين',['اسم المشترك','رقم المشترك / الهاتف','اسم الباقة','قيمة الباقة','المبلغ المقبوض','المتبقي','طريقة الدفع','المحصّل','ملاحظات'],[3,4,5]]};
+const $=s=>document.querySelector(s);
+const num=v=>parseFloat(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g,''))||0;
+const fmt=n=>n.toLocaleString('en');
+let sb=null,ver=null,day='',data={},tab=1,timer,dirty=false,chain=Promise.resolve(),token=0;
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const rows=k=>data[k]||(data[k]=[]);
+function field(label,key,ro){const i=el('input',{value:data[key]||'',readOnly:!!ro,id:'f-'+key});i.oninput=()=>{data[key]=i.value;changed()};return el('label',{},label,i)}
+function table(k){
+  const [title,cols,sums]=T[k],body=el('tbody'),list=rows(k);
+  const add=()=>{const i=body.children.length,r=list[i]||{};const tr=el('tr',{},el('td',{textContent:i+1}));
+    cols.forEach((c,j)=>{const inp=el('input',{value:r[j]||'',ariaLabel:c,readOnly:k==='sub'&&j===5});
+      inp.oninput=()=>{const row=list[i]||(list[i]={});row[j]=inp.value;
+        if(k==='sub'&&(j===3||j===4)){const v=row[3]?num(row[3])-num(row[4]):'';row[5]=String(v);tr.children[6].firstChild.value=row[5]}
+        changed()};tr.append(el('td',{},inp))});body.append(tr)};
+  const n=Math.max(k==='sub'?15:4,list.length);for(let i=0;i<n;i++)add();
+  const more=el('button',{textContent:'+ سطر'});more.onclick=add;
+  return el('section',{},el('h2',{textContent:title}),el('div',{className:'w'},el('table',{},el('thead',{},el('tr',{},...['م',...cols].map(c=>el('th',{textContent:c})))),body)),more,el('div',{className:'sum',id:'s-'+k}))
+}
+function totals(){
+  const s={};for(const k in T){const [,cols,sums]=T[k],list=Object.values(data[k]||{}).filter(Boolean);
+    s[k]=sums.map(j=>list.reduce((a,r)=>a+num(r[j]),0));
+    const e=$('#s-'+k);if(e)e.textContent=sums.map((j,x)=>'مجموع '+cols[j]+': '+fmt(s[k][x])).join(' — ')+(k==='sub'?' — عدد الدفعات: '+list.filter(r=>num(r[4])).length:'')}
+  const got=s.cash[0],paid=s.exp[0],end=num(data.open)+got-paid;
+  if($('#got')){$('#got').value=fmt(got);$('#paid').value=fmt(paid);$('#end').value=fmt(end)}
+  return end
+}
+function render(){
+  const a=$('#app');a.textContent='';
+  if(tab===1){
+    a.append(el('section',{className:'g'},field('رقم الورقة','sheet'),field('العملة','cur')),...['exp','ins','stk','out','mnt','ret','cash'].map(table));
+    const ro=(t,id)=>el('label',{},t,el('input',{id,readOnly:true}));
+    a.append(el('section',{},el('h2',{textContent:'ملخص الصندوق واعتماد اليوم'}),el('div',{className:'g'},field('رصيد أول اليوم','open'),ro('المستلم بالصندوق','got'),ro('المصاريف المدفوعة','paid'),ro('رصيد آخر اليوم','end'),field('اسم المسؤول','boss'))));
+  }else a.append(el('section',{className:'g'},field('اسم المسؤول','boss'),field('العملة','cur'),field('المبلغ المسلَّم للصندوق','handed'),field('اسم المستلم','receiver')),table('sub'));
+  totals()
+}
+function changed(){data.end=totals();dirty=true;$('#st').textContent='…';clearTimeout(timer);timer=setTimeout(save,700)}
+function save(){
+  clearTimeout(timer);if(!dirty)return chain;dirty=false;
+  const d=day,copy=JSON.parse(JSON.stringify(data));
+  return chain=chain.then(async()=>{
+    const q=ver?sb.from('days').update({data:copy}).eq('day',d).eq('updated_at',ver):sb.from('days').insert({day:d,data:copy});
+    const {data:r,error}=await q.select('updated_at');
+    if(error||!r.length){if(d===day)dirty=true;
+      $('#st').textContent=(!error||error.code==='23505')?'⚠ هذا اليوم عُدّل من حاسوب آخر. انسخ ما كتبته ثم أعد تحميل الصفحة':'⚠ لم يُحفظ، تحقق من الإنترنت ثم عدّل أي خانة';return}
+    if(d===day)ver=r[0].updated_at;$('#st').textContent='✓ محفوظ';history_()
+  }).catch(()=>{dirty=true;$('#st').textContent='⚠ لم يُحفظ، لا تغلق الصفحة'})
+}
+async function previous(d){
+  const {data:r,error}=await sb.from('days').select('data').lt('day',d).order('day',{ascending:false}).limit(1);
+  if(error)throw error;return r.length?r[0].data.end:null
+}
+async function history_(){
+  const {data:r}=await sb.from('days').select('day').order('day',{ascending:false}).limit(1000);
+  if(!r)return;const h=$('#hist');h.length=1;r.forEach(x=>h.append(el('option',{value:x.day,textContent:x.day})))
+}
+$('#hist').onchange=e=>{const d=e.target.value;e.target.value='';if(d){$('#date').value=d;load(d)}};
+async function load(d){
+  await save();if(dirty)return $('#date').value=day;
+  const me=++token;$('#app').textContent='';$('#st').textContent='جارٍ التحميل…';
+  try{
+    const {data:r,error}=await sb.from('days').select('data,updated_at').eq('day',d);if(error)throw error;
+    let v=r.length?r[0].data:{};
+    if(!r.length){const p=await previous(d);if(p!=null)v.open=String(p)}
+    if(me!==token)return;day=d;data=v;ver=r.length?r[0].updated_at:null;render();$('#st').textContent='جاهز'
+  }catch(e){if(me===token)$('#st').textContent='⚠ تعذّر التحميل، تحقق من الإنترنت وأعد تحميل الصفحة'}
+}
+async function all(){
+  const out={};for(let i=0;;i+=500){const {data:r,error}=await sb.from('days').select('day,data').order('day').range(i,i+499);
+    if(error)throw error;r.forEach(x=>out[x.day]=x.data);if(r.length<500)return out}
+}
+$('#bk').onclick=async()=>{try{await save();
+    const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(await all())],{type:'application/json'})),download:'speednet-backup-'+new Date().toLocaleDateString('en-CA')+'.json'});
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }catch(e){$('#st').textContent='⚠ لم تُنزَّل النسخة'}};
+$('#rs').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await save();const b=JSON.parse(await f.text()),have=await all();let n=0;
+    for(const [d,v] of Object.entries(b)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||have[d]||!v||typeof v!=='object')continue;
+      const {error}=await sb.from('days').insert({day:d,data:v});if(error)throw error;n++}
+    history_();if(!dirty){const d=$('#date').value;await load(d)}
+    $('#st').textContent='✓ استُرجعت '+n+' من الأيام المفقودة'
+  }catch(x){$('#st').textContent='⚠ تعذّر الاسترجاع، تأكد من ملف النسخة'}
+};
+[1,2].forEach(n=>$('#t'+n).onclick=()=>{tab=n;$('#t1').className=n===1?'on':'';$('#t2').className=n===2?'on':'';if(day)render()});
+$('#date').onchange=e=>e.target.value&&load(e.target.value);
+const today=()=>new Date().toLocaleDateString('en-CA');
+function show(on){$('#login').hidden=on;$('#page').hidden=!on;if(on){$('#date').value=today();load(today());history_()}}
+$('#go').onclick=async()=>{$('#le').textContent='…';
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error)return $('#le').textContent='تعذّر الدخول، تحقق من البريد وكلمة السر';$('#le').textContent='';$('#pw').value='';show(true)};
+$('#bye').onclick=async()=>{await save();if(dirty)return;await sb.auth.signOut();location.reload()};
+window.onbeforeunload=e=>{if(dirty){save();e.preventDefault()}};
+(async()=>{
+  if(SUPABASE_URL.startsWith('PUT_')){$('#login').hidden=false;return $('#le').textContent='أضف بيانات Supabase داخل الملف أولاً'}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data:{session}}=await sb.auth.getSession();show(!!session)
+})();
+</script></body></html>
